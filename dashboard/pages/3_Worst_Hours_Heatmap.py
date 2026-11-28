@@ -3,6 +3,13 @@ Worst Hours Pollution Heatmap.
 Diurnal cycle analysis, morning/evening smog peaks, and thermal inversion physics.
 """
 
+import sys
+from pathlib import Path
+
+_root = str(Path(__file__).resolve().parent.parent.parent)
+if _root not in sys.path:
+    sys.path.insert(0, _root)
+
 import streamlit as st
 import plotly.express as px
 import plotly.graph_objects as go

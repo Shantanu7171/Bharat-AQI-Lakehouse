@@ -1,5 +1,13 @@
 """Data fetching, formatting, and realistic UI styling utilities for Streamlit dashboard."""
 
+import sys
+from pathlib import Path
+
+# Ensure project root is in sys.path
+_root = str(Path(__file__).resolve().parent.parent)
+if _root not in sys.path:
+    sys.path.insert(0, _root)
+
 import os
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional

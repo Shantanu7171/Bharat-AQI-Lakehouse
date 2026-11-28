@@ -3,6 +3,13 @@ City Air Quality and Meteorological Trend Explorer.
 High-resolution time-series, rolling averages, danger zones, and weather overlays.
 """
 
+import sys
+from pathlib import Path
+
+_root = str(Path(__file__).resolve().parent.parent.parent)
+if _root not in sys.path:
+    sys.path.insert(0, _root)
+
 from datetime import datetime, timedelta
 import streamlit as st
 import plotly.express as px

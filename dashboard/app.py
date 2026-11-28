@@ -3,6 +3,14 @@ Bharat AQI Lakehouse - Main Streamlit Application Entrypoint.
 Executive Summary, National Health Advisory, and Navigation Hub.
 """
 
+import sys
+from pathlib import Path
+
+# Ensure project root is in sys.path for Streamlit Cloud
+_root = str(Path(__file__).resolve().parent.parent)
+if _root not in sys.path:
+    sys.path.insert(0, _root)
+
 from datetime import datetime
 import streamlit as st
 import pandas as pd
