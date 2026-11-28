@@ -53,7 +53,7 @@ def send_telegram_alert(message: str) -> bool:
     chat_id = cfg.telegram_chat_id
 
     # If mock token or empty, gracefully log and return
-    if not token or token == "mock_telegram_token" or not chat_id or chat_id == "mock_chat_id":
+    if not token or "mock" in token.lower() or not chat_id or "mock" in chat_id.lower():
         logger.info(f"[TELEGRAM MOCK ALERT] {message.replace('<br>', ' ').replace('<b>', '').replace('</b>', '')}")
         return True
 

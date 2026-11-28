@@ -36,7 +36,7 @@ jobs:
           ENVIRONMENT: test
           PYTHONPATH: .
           MINIO_BUCKET_NAME: bharat-aqi-lakehouse
-          TELEGRAM_BOT_TOKEN: mock_token
-          TELEGRAM_CHAT_ID: mock_chat
+          TELEGRAM_BOT_TOKEN: mock_telegram_token
+          TELEGRAM_CHAT_ID: mock_chat_id
         run: |
           pytest tests/ -v

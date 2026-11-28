@@ -36,9 +36,10 @@ def test_alerts_dispatched_for_aqi_above_200():
 
     with patch("src.alerts.telegram_bot.is_city_in_cooldown", return_value=False):
         with patch("src.alerts.telegram_bot.record_city_alert") as mock_record:
-            count = check_and_send_aqi_alerts(df, threshold=200)
-            assert count == 1
-            mock_record.assert_called_once()
+            with patch("src.alerts.telegram_bot.send_telegram_alert", return_value=True):
+                count = check_and_send_aqi_alerts(df, threshold=200)
+                assert count == 1
+                mock_record.assert_called_once()
 
 
 def test_alerts_suppressed_when_in_cooldown():
