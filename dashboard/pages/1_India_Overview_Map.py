@@ -13,7 +13,6 @@ if _root not in sys.path:
 import streamlit as st
 import plotly.express as px
 import plotly.graph_objects as go
-import pandas as pd
 
 from dashboard.utils import (
     inject_custom_css,
@@ -28,7 +27,9 @@ st.set_page_config(page_title="India Overview Map", page_icon="🗺️", layout=
 inject_custom_css()
 
 st.title("🗺️ National Air Quality Map - India")
-st.caption("Live geospatial distribution of Air Quality Index (AQI) and meteorological conditions across 20 Indian Municipal Hubs.")
+st.caption(
+    "Live geospatial distribution of Air Quality Index (AQI) and meteorological conditions across 20 Indian Municipal Hubs."
+)
 
 cities = load_cities_config()
 city_coords = {c.name: {"lat": c.latitude, "lon": c.longitude, "state": c.state, "region": c.region} for c in cities}
@@ -54,7 +55,9 @@ else:
         regions = ["All Regions"] + sorted(list(df_rankings["region"].dropna().unique()))
         selected_reg = st.selectbox("Highlight Region:", regions)
 
-    filtered_map_df = df_rankings if selected_reg == "All Regions" else df_rankings[df_rankings["region"] == selected_reg]
+    filtered_map_df = (
+        df_rankings if selected_reg == "All Regions" else df_rankings[df_rankings["region"] == selected_reg]
+    )
 
     # Mapbox Scatter Plot
     color_discrete_map = {k: v["color"] for k, v in NAQI_BENCHMARKS.items()}
@@ -105,7 +108,7 @@ else:
     # City Deep-Dive Inspector
     st.markdown("<br/>", unsafe_allow_html=True)
     st.subheader("🔍 Interactive City Atmosphere Inspector")
-    
+
     inspect_col1, inspect_col2 = st.columns([1, 2])
     with inspect_col1:
         selected_city_name = st.selectbox(
@@ -117,7 +120,8 @@ else:
         city_color = get_color_for_aqi(city_row["us_aqi"])
         adv = get_health_advisory(city_row["aqi_category"])
 
-        st.markdown(f"""
+        st.markdown(
+            f"""
         <div class="glass-card" style="border-left: 5px solid {city_color};">
             <div style="font-size: 1.3rem; font-weight: 800; color: #fff;">{city_row['city_name']}</div>
             <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 8px;">{city_row['state']} • {city_row['region']} India</div>
@@ -129,36 +133,43 @@ else:
                 <strong>Health Notice:</strong> {adv['advisory']}
             </div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+            unsafe_allow_html=True,
+        )
 
     with inspect_col2:
         # Gauge Meter for Selected City
-        fig_gauge = go.Figure(go.Indicator(
-            mode="gauge+number",
-            value=city_row["us_aqi"],
-            title={"text": f"AQI Index Level ({city_row['aqi_category']})", "font": {"size": 16, "color": "#cbd5e1"}},
-            number={"suffix": " AQI", "font": {"size": 28, "color": city_color}},
-            gauge={
-                "axis": {"range": [0, 500], "tickwidth": 1, "tickcolor": "#94a3b8"},
-                "bar": {"color": city_color, "thickness": 0.28},
-                "bgcolor": "rgba(255,255,255,0.05)",
-                "borderwidth": 1,
-                "bordercolor": "rgba(255,255,255,0.1)",
-                "steps": [
-                    {"range": [0, 50], "color": "rgba(0, 230, 118, 0.2)"},
-                    {"range": [50, 100], "color": "rgba(118, 255, 3, 0.2)"},
-                    {"range": [100, 200], "color": "rgba(255, 214, 0, 0.2)"},
-                    {"range": [200, 300], "color": "rgba(255, 145, 0, 0.2)"},
-                    {"range": [300, 400], "color": "rgba(255, 23, 68, 0.2)"},
-                    {"range": [400, 500], "color": "rgba(179, 136, 255, 0.2)"},
-                ],
-                "threshold": {
-                    "line": {"color": "#ff1744", "width": 3},
-                    "thickness": 0.75,
-                    "value": 200,
+        fig_gauge = go.Figure(
+            go.Indicator(
+                mode="gauge+number",
+                value=city_row["us_aqi"],
+                title={
+                    "text": f"AQI Index Level ({city_row['aqi_category']})",
+                    "font": {"size": 16, "color": "#cbd5e1"},
                 },
-            },
-        ))
+                number={"suffix": " AQI", "font": {"size": 28, "color": city_color}},
+                gauge={
+                    "axis": {"range": [0, 500], "tickwidth": 1, "tickcolor": "#94a3b8"},
+                    "bar": {"color": city_color, "thickness": 0.28},
+                    "bgcolor": "rgba(255,255,255,0.05)",
+                    "borderwidth": 1,
+                    "bordercolor": "rgba(255,255,255,0.1)",
+                    "steps": [
+                        {"range": [0, 50], "color": "rgba(0, 230, 118, 0.2)"},
+                        {"range": [50, 100], "color": "rgba(118, 255, 3, 0.2)"},
+                        {"range": [100, 200], "color": "rgba(255, 214, 0, 0.2)"},
+                        {"range": [200, 300], "color": "rgba(255, 145, 0, 0.2)"},
+                        {"range": [300, 400], "color": "rgba(255, 23, 68, 0.2)"},
+                        {"range": [400, 500], "color": "rgba(179, 136, 255, 0.2)"},
+                    ],
+                    "threshold": {
+                        "line": {"color": "#ff1744", "width": 3},
+                        "thickness": 0.75,
+                        "value": 200,
+                    },
+                },
+            )
+        )
         fig_gauge.update_layout(height=260, margin={"r": 20, "t": 30, "l": 20, "b": 10}, paper_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig_gauge, use_container_width=True)
 

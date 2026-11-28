@@ -12,14 +12,12 @@ if _root not in sys.path:
 
 import streamlit as st
 import plotly.express as px
-import plotly.graph_objects as go
 import pandas as pd
 
 from dashboard.utils import (
     inject_custom_css,
     fetch_worst_hours,
     fetch_hourly_data,
-    NAQI_BENCHMARKS,
 )
 
 st.set_page_config(page_title="Worst Hours Heatmap", page_icon="🕒", layout="wide")
@@ -55,7 +53,7 @@ else:
             [0.2, "#ffd600"],
             [0.4, "#ff9100"],
             [0.6, "#ff1744"],
-            [1.0, "#b388ff"]
+            [1.0, "#b388ff"],
         ],
         aspect="auto",
         title="24-Hour Diurnal Smog Matrix (Average AQI by Hour IST)",
@@ -71,7 +69,8 @@ else:
     st.plotly_chart(fig, use_container_width=True)
 
     # Scientific Atmospheric Explanation
-    st.markdown("""
+    st.markdown(
+        """
     <div class="glass-card" style="border-left: 4px solid #00b0ff; margin-top: 10px;">
         <div style="font-size: 1rem; font-weight: 700; color: #00b0ff; margin-bottom: 6px;">
             🔬 Atmospheric Dynamics: Why is Smog Worst Between 07:00 - 09:00 IST?
@@ -82,23 +81,27 @@ else:
             3. <strong>Solar Convection Relief:</strong> By 12:00–15:00 IST, solar irradiance heats the soil, breaking the thermal inversion and elevating the boundary layer to over 1,500 meters, which dilutes ground-level smog.
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     # Peak Pollution Hour Leaderboard by City
     st.markdown("<br/>", unsafe_allow_html=True)
     st.subheader("⚡ Peak Smog Window by City")
-    
+
     peak_hours_list = []
     for city, group in df_worst.groupby("city_name"):
         worst_row = group.sort_values(by="avg_aqi", ascending=False).iloc[0]
-        peak_hours_list.append({
-            "City": city,
-            "Worst Hour (IST)": f"{int(worst_row['hour_of_day']):02d}:00 IST",
-            "Peak Avg AQI": round(worst_row["avg_aqi"], 1),
-            "Peak PM2.5": round(worst_row.get("avg_pm2_5", 0), 1),
-        })
+        peak_hours_list.append(
+            {
+                "City": city,
+                "Worst Hour (IST)": f"{int(worst_row['hour_of_day']):02d}:00 IST",
+                "Peak Avg AQI": round(worst_row["avg_aqi"], 1),
+                "Peak PM2.5": round(worst_row.get("avg_pm2_5", 0), 1),
+            }
+        )
     peak_df = pd.DataFrame(peak_hours_list).sort_values(by="Peak Avg AQI", ascending=False)
-    
+
     st.dataframe(
         peak_df,
         use_container_width=True,
@@ -110,5 +113,5 @@ else:
                 min_value=0,
                 max_value=500,
             ),
-        }
+        },
     )

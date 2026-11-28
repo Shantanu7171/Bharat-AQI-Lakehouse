@@ -5,7 +5,7 @@ Enforces a 6-hour cooldown window per city to prevent notification fatigue.
 """
 
 import datetime
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 import pandas as pd
 import requests
 from sqlalchemy import text
@@ -18,17 +18,32 @@ from src.utils.db_client import get_db_engine
 def get_aqi_category_and_tip(aqi: int) -> Dict[str, str]:
     """Map AQI value to Central Pollution Control Board (CPCB) India category and health tip."""
     if aqi <= 50:
-        return {"category": "Good", "tip": "Air quality is satisfactory and poses little or no risk. Great time for outdoors!"}
+        return {
+            "category": "Good",
+            "tip": "Air quality is satisfactory and poses little or no risk. Great time for outdoors!",
+        }
     elif aqi <= 100:
         return {"category": "Satisfactory", "tip": "Minor breathing discomfort to sensitive people."}
     elif aqi <= 200:
-        return {"category": "Moderate", "tip": "Breathing discomfort to people with lung disease, children, and elderly."}
+        return {
+            "category": "Moderate",
+            "tip": "Breathing discomfort to people with lung disease, children, and elderly.",
+        }
     elif aqi <= 300:
-        return {"category": "Poor", "tip": "Breathing discomfort to most people on prolonged exposure. Wear N95 mask outside."}
+        return {
+            "category": "Poor",
+            "tip": "Breathing discomfort to most people on prolonged exposure. Wear N95 mask outside.",
+        }
     elif aqi <= 400:
-        return {"category": "Very Poor", "tip": "Respiratory illness on prolonged exposure. Avoid morning/evening walks, use air purifiers."}
+        return {
+            "category": "Very Poor",
+            "tip": "Respiratory illness on prolonged exposure. Avoid morning/evening walks, use air purifiers.",
+        }
     else:
-        return {"category": "Severe", "tip": "Affects healthy people and seriously impacts those with existing ailments. Stay strictly indoors!"}
+        return {
+            "category": "Severe",
+            "tip": "Affects healthy people and seriously impacts those with existing ailments. Stay strictly indoors!",
+        }
 
 
 def send_telegram_alert(message: str) -> bool:
@@ -126,7 +141,9 @@ def check_and_send_aqi_alerts(df: pd.DataFrame, threshold: int = 200) -> int:
         pm10_val = round(float(row.get("pm10", 0) or 0), 1)
 
         if is_city_in_cooldown(city, cooldown_hours=cooldown):
-            logger.info(f"City '{city}' crossed AQI threshold ({aqi_val}) but is within {cooldown}h cooldown. Suppressing alert.")
+            logger.info(
+                f"City '{city}' crossed AQI threshold ({aqi_val}) but is within {cooldown}h cooldown. Suppressing alert."
+            )
             continue
 
         info = get_aqi_category_and_tip(aqi_val)
@@ -152,7 +169,9 @@ def check_and_send_aqi_alerts(df: pd.DataFrame, threshold: int = 200) -> int:
 def airflow_dag_failure_alert(context: Dict[str, Any]) -> None:
     """Airflow failure callback to send failure notifications to Telegram."""
     dag_id = context.get("dag", {}).dag_id if hasattr(context.get("dag"), "dag_id") else "Unknown DAG"
-    task_id = context.get("task_instance", {}).task_id if hasattr(context.get("task_instance"), "task_id") else "Unknown Task"
+    task_id = (
+        context.get("task_instance", {}).task_id if hasattr(context.get("task_instance"), "task_id") else "Unknown Task"
+    )
     exec_date = context.get("execution_date", datetime.datetime.now())
     exception = context.get("exception", "No exception info available")
 

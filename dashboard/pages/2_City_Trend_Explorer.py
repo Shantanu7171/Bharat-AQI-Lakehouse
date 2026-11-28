@@ -10,17 +10,13 @@ _root = str(Path(__file__).resolve().parent.parent.parent)
 if _root not in sys.path:
     sys.path.insert(0, _root)
 
-from datetime import datetime, timedelta
 import streamlit as st
-import plotly.express as px
 import plotly.graph_objects as go
 import pandas as pd
 
 from dashboard.utils import (
     inject_custom_css,
     fetch_hourly_data,
-    get_color_for_aqi,
-    get_health_advisory,
     NAQI_BENCHMARKS,
 )
 from src.utils.config_loader import load_cities_config
@@ -39,7 +35,9 @@ with col_sel1:
 df = fetch_hourly_data(city_name=selected_city)
 
 if df.empty:
-    st.warning(f"⚠️ No historical hourly records found for {selected_city}. Please run historical backfill (`make backfill`).")
+    st.warning(
+        f"⚠️ No historical hourly records found for {selected_city}. Please run historical backfill (`make backfill`)."
+    )
 else:
     df["timestamp_ist"] = pd.to_datetime(df["timestamp_ist"])
     min_date = df["timestamp_ist"].min().date()
@@ -73,28 +71,32 @@ else:
 
     # 1. Main Time Series: Raw AQI + 24h Moving Average + Danger Bands
     st.subheader(f"⏱️ Chronological AQI Progression & Moving Average - {selected_city}")
-    
+
     fig_aqi = go.Figure()
-    
+
     # Raw hourly trace
-    fig_aqi.add_trace(go.Scatter(
-        x=filtered_df["timestamp_ist"],
-        y=filtered_df["us_aqi"],
-        mode="lines",
-        name="Hourly AQI",
-        line=dict(color="rgba(255, 255, 255, 0.45)", width=1.2),
-        hoverinfo="x+y",
-    ))
-    
+    fig_aqi.add_trace(
+        go.Scatter(
+            x=filtered_df["timestamp_ist"],
+            y=filtered_df["us_aqi"],
+            mode="lines",
+            name="Hourly AQI",
+            line=dict(color="rgba(255, 255, 255, 0.45)", width=1.2),
+            hoverinfo="x+y",
+        )
+    )
+
     # 24h Rolling Trendline
     if "aqi_rolling_24h" in filtered_df.columns:
-        fig_aqi.add_trace(go.Scatter(
-            x=filtered_df["timestamp_ist"],
-            y=filtered_df["aqi_rolling_24h"],
-            mode="lines",
-            name="24h Rolling Mean (Trend)",
-            line=dict(color="#00e676", width=3),
-        ))
+        fig_aqi.add_trace(
+            go.Scatter(
+                x=filtered_df["timestamp_ist"],
+                y=filtered_df["aqi_rolling_24h"],
+                mode="lines",
+                name="24h Rolling Mean (Trend)",
+                line=dict(color="#00e676", width=3),
+            )
+        )
 
     # Colored NAQI Threshold Danger Bands
     for cat, info in NAQI_BENCHMARKS.items():
@@ -116,7 +118,9 @@ else:
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         xaxis=dict(title="Timestamp (IST)", gridcolor="rgba(255,255,255,0.06)"),
-        yaxis=dict(title="Air Quality Index (AQI)", gridcolor="rgba(255,255,255,0.06)", range=[0, min(500, max_aqi + 40)]),
+        yaxis=dict(
+            title="Air Quality Index (AQI)", gridcolor="rgba(255,255,255,0.06)", range=[0, min(500, max_aqi + 40)]
+        ),
         hovermode="x unified",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
@@ -124,24 +128,28 @@ else:
 
     # 2. Multi-Pollutant Comparison & Weather Overlay
     c_p1, c_p2 = st.columns(2)
-    
+
     with c_p1:
         st.subheader("🔬 Fine vs Coarse Particulates (PM2.5 vs PM10)")
         fig_pm = go.Figure()
-        fig_pm.add_trace(go.Scatter(
-            x=filtered_df["timestamp_ist"],
-            y=filtered_df["pm2_5"],
-            mode="lines",
-            name="PM2.5",
-            line=dict(color="#ff9100", width=2),
-        ))
-        fig_pm.add_trace(go.Scatter(
-            x=filtered_df["timestamp_ist"],
-            y=filtered_df["pm10"],
-            mode="lines",
-            name="PM10",
-            line=dict(color="#00b0ff", width=2),
-        ))
+        fig_pm.add_trace(
+            go.Scatter(
+                x=filtered_df["timestamp_ist"],
+                y=filtered_df["pm2_5"],
+                mode="lines",
+                name="PM2.5",
+                line=dict(color="#ff9100", width=2),
+            )
+        )
+        fig_pm.add_trace(
+            go.Scatter(
+                x=filtered_df["timestamp_ist"],
+                y=filtered_df["pm10"],
+                mode="lines",
+                name="PM10",
+                line=dict(color="#00b0ff", width=2),
+            )
+        )
         fig_pm.update_layout(
             height=380,
             margin={"r": 10, "t": 30, "l": 10, "b": 20},
@@ -157,20 +165,24 @@ else:
     with c_p2:
         st.subheader("🌦️ Meteorological Synchronicity (Temp & Humidity)")
         fig_wx = go.Figure()
-        fig_wx.add_trace(go.Scatter(
-            x=filtered_df["timestamp_ist"],
-            y=filtered_df["temperature_2m"],
-            name="Temperature (°C)",
-            line=dict(color="#ff5252", width=2),
-            yaxis="y1",
-        ))
-        fig_wx.add_trace(go.Scatter(
-            x=filtered_df["timestamp_ist"],
-            y=filtered_df["relative_humidity_2m"],
-            name="Relative Humidity (%)",
-            line=dict(color="#448aff", width=2, dash="dot"),
-            yaxis="y2",
-        ))
+        fig_wx.add_trace(
+            go.Scatter(
+                x=filtered_df["timestamp_ist"],
+                y=filtered_df["temperature_2m"],
+                name="Temperature (°C)",
+                line=dict(color="#ff5252", width=2),
+                yaxis="y1",
+            )
+        )
+        fig_wx.add_trace(
+            go.Scatter(
+                x=filtered_df["timestamp_ist"],
+                y=filtered_df["relative_humidity_2m"],
+                name="Relative Humidity (%)",
+                line=dict(color="#448aff", width=2, dash="dot"),
+                yaxis="y2",
+            )
+        )
         fig_wx.update_layout(
             height=380,
             margin={"r": 20, "t": 30, "l": 10, "b": 20},

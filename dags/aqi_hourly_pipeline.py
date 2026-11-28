@@ -55,6 +55,7 @@ def aqi_hourly_pipeline():
     def ingest_city_bronze(city_dict: Dict[str, Any]) -> Dict[str, Any]:
         """Fetch raw Open-Meteo AQ & Weather and write JSON to MinIO Bronze layer."""
         from src.utils.config_loader import CityConfig
+
         city = CityConfig(**city_dict)
         return fetch_city_data_to_bronze(city=city, past_days=2)
 
@@ -97,6 +98,7 @@ def aqi_hourly_pipeline():
     def send_hazardous_alerts(silver_key: str) -> int:
         """Scan latest AQI and send Telegram alerts if AQI > 200 with 6-hour rate-limiting."""
         from src.utils.s3_client import read_parquet_from_s3
+
         df = read_parquet_from_s3(silver_key)
         count = check_and_send_aqi_alerts(df, threshold=200)
         logger.info(f"Telegram alerts evaluation complete. Alerts dispatched: {count}")

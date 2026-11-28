@@ -9,10 +9,26 @@ def test_cities_config_loads_all_20_cities():
 
     city_names = [c.name for c in cities]
     expected_cities = [
-        "Nagpur", "Delhi", "Mumbai", "Kolkata", "Chennai",
-        "Bengaluru", "Hyderabad", "Pune", "Ahmedabad", "Jaipur",
-        "Lucknow", "Kanpur", "Patna", "Bhopal", "Indore",
-        "Chandigarh", "Surat", "Visakhapatnam", "Ranchi", "Guwahati"
+        "Nagpur",
+        "Delhi",
+        "Mumbai",
+        "Kolkata",
+        "Chennai",
+        "Bengaluru",
+        "Hyderabad",
+        "Pune",
+        "Ahmedabad",
+        "Jaipur",
+        "Lucknow",
+        "Kanpur",
+        "Patna",
+        "Bhopal",
+        "Indore",
+        "Chandigarh",
+        "Surat",
+        "Visakhapatnam",
+        "Ranchi",
+        "Guwahati",
     ]
     for exp in expected_cities:
         assert exp in city_names, f"Missing required city: {exp}"

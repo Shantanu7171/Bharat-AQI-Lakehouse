@@ -1,6 +1,5 @@
 """Great Expectations Quality Suite and Checkpoint Runner for Silver Layer."""
 
-import datetime
 from typing import Any, Dict, List, Optional
 import pandas as pd
 from sqlalchemy import text
@@ -45,70 +44,88 @@ def run_data_quality_checks(
     for col in ["city_name", "timestamp_utc", "date"]:
         null_count = target_df[col].isnull().sum()
         passed = bool(null_count == 0)
-        results.append({
-            "expectation": f"expect_column_values_to_not_be_null({col})",
-            "passed": passed,
-            "details": f"Null count: {null_count} / {len(target_df)}",
-        })
+        results.append(
+            {
+                "expectation": f"expect_column_values_to_not_be_null({col})",
+                "passed": passed,
+                "details": f"Null count: {null_count} / {len(target_df)}",
+            }
+        )
 
     # 2. Expect city_name in allowed 20 cities set
     invalid_cities = set(target_df["city_name"].dropna().unique()) - valid_city_names
     passed = bool(len(invalid_cities) == 0)
-    results.append({
-        "expectation": "expect_column_values_to_be_in_set(city_name)",
-        "passed": passed,
-        "details": f"Invalid cities found: {list(invalid_cities)}",
-    })
+    results.append(
+        {
+            "expectation": "expect_column_values_to_be_in_set(city_name)",
+            "passed": passed,
+            "details": f"Invalid cities found: {list(invalid_cities)}",
+        }
+    )
 
     # 3. Expect compound columns (city_name, timestamp_utc) to be unique
     dup_count = target_df.duplicated(subset=["city_name", "timestamp_utc"]).sum()
     passed = bool(dup_count == 0)
-    results.append({
-        "expectation": "expect_compound_columns_to_be_unique(city_name, timestamp_utc)",
-        "passed": passed,
-        "details": f"Duplicate rows count: {dup_count}",
-    })
+    results.append(
+        {
+            "expectation": "expect_compound_columns_to_be_unique(city_name, timestamp_utc)",
+            "passed": passed,
+            "details": f"Duplicate rows count: {dup_count}",
+        }
+    )
 
     # 4. Expect US AQI >= 0
     if "us_aqi" in target_df.columns:
         neg_aqi = (target_df["us_aqi"].dropna() < 0).sum()
         passed = bool(neg_aqi == 0)
-        results.append({
-            "expectation": "expect_column_values_to_be_between(us_aqi, min=0, max=500)",
-            "passed": passed,
-            "details": f"Negative AQI count: {neg_aqi}",
-        })
+        results.append(
+            {
+                "expectation": "expect_column_values_to_be_between(us_aqi, min=0, max=500)",
+                "passed": passed,
+                "details": f"Negative AQI count: {neg_aqi}",
+            }
+        )
 
     # 5. Expect Relative Humidity between 0 and 100
     if "relative_humidity_2m" in target_df.columns:
-        invalid_hum = ((target_df["relative_humidity_2m"].dropna() < 0) | (target_df["relative_humidity_2m"].dropna() > 100)).sum()
+        invalid_hum = (
+            (target_df["relative_humidity_2m"].dropna() < 0) | (target_df["relative_humidity_2m"].dropna() > 100)
+        ).sum()
         passed = bool(invalid_hum == 0)
-        results.append({
-            "expectation": "expect_column_values_to_be_between(relative_humidity_2m, min=0, max=100)",
-            "passed": passed,
-            "details": f"Out-of-range humidity count: {invalid_hum}",
-        })
+        results.append(
+            {
+                "expectation": "expect_column_values_to_be_between(relative_humidity_2m, min=0, max=100)",
+                "passed": passed,
+                "details": f"Out-of-range humidity count: {invalid_hum}",
+            }
+        )
 
     # 6. Expect Temperature between -20C and 60C (realistic India ranges)
     if "temperature_2m" in target_df.columns:
-        invalid_temp = ((target_df["temperature_2m"].dropna() < -20.0) | (target_df["temperature_2m"].dropna() > 60.0)).sum()
+        invalid_temp = (
+            (target_df["temperature_2m"].dropna() < -20.0) | (target_df["temperature_2m"].dropna() > 60.0)
+        ).sum()
         passed = bool(invalid_temp == 0)
-        results.append({
-            "expectation": "expect_column_values_to_be_between(temperature_2m, min=-20, max=60)",
-            "passed": passed,
-            "details": f"Out-of-range temperature count: {invalid_temp}",
-        })
+        results.append(
+            {
+                "expectation": "expect_column_values_to_be_between(temperature_2m, min=-20, max=60)",
+                "passed": passed,
+                "details": f"Out-of-range temperature count: {invalid_temp}",
+            }
+        )
 
     # 7. Expect PM2.5 and PM10 non-negative
     for pol in ["pm2_5", "pm10"]:
         if pol in target_df.columns:
             neg_count = (target_df[pol].dropna() < 0).sum()
             passed = bool(neg_count == 0)
-            results.append({
-                "expectation": f"expect_column_values_to_be_between({pol}, min=0)",
-                "passed": passed,
-                "details": f"Negative {pol} count: {neg_count}",
-            })
+            results.append(
+                {
+                    "expectation": f"expect_column_values_to_be_between({pol}, min=0)",
+                    "passed": passed,
+                    "details": f"Negative {pol} count: {neg_count}",
+                }
+            )
 
     total_tests = len(results)
     failures = [r for r in results if not r["passed"]]
@@ -129,7 +146,9 @@ def run_data_quality_checks(
                     failure_summary TEXT
                 );
             """))
-            failure_str = "; ".join([f"{f['expectation']}: {f['details']}" for f in failures]) if failures else "All passed"
+            failure_str = (
+                "; ".join([f"{f['expectation']}: {f['details']}" for f in failures]) if failures else "All passed"
+            )
             status = "PASSED" if overall_success else "FAILED"
             conn.execute(
                 text("""

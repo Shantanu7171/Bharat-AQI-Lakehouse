@@ -1,6 +1,5 @@
 """Open-Meteo Air Quality and Weather API Client with Retries & Rate Limiting."""
 
-import datetime
 from typing import Any, Dict, Optional
 import requests
 from requests.adapters import HTTPAdapter

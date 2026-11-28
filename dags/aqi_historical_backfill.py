@@ -63,12 +63,14 @@ def aqi_historical_backfill():
         while total_days > 0:
             days_in_chunk = min(chunk_days, total_days)
             current_start = current_end - timedelta(days=days_in_chunk)
-            chunks.append({
-                "start_date": current_start.strftime("%Y-%m-%d"),
-                "end_date": current_end.strftime("%Y-%m-%d"),
-            })
+            chunks.append(
+                {
+                    "start_date": current_start.strftime("%Y-%m-%d"),
+                    "end_date": current_end.strftime("%Y-%m-%d"),
+                }
+            )
             current_end = current_start - timedelta(days=1)
-            total_days -= (days_in_chunk + 1)
+            total_days -= days_in_chunk + 1
 
         logger.info(f"Planned {len(chunks)} historical backfill chunks: {chunks}")
         return chunks

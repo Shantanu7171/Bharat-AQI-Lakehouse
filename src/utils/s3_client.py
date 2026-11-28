@@ -2,7 +2,6 @@
 
 import io
 import json
-import os
 from typing import Any, Dict, List, Optional
 import boto3
 from botocore.client import Config

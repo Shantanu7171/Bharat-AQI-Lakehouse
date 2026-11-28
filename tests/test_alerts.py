@@ -15,22 +15,24 @@ def test_aqi_category_mapping():
 
 
 def test_alerts_dispatched_for_aqi_above_200():
-    df = pd.DataFrame([
-        {
-            "city_name": "Nagpur",
-            "timestamp_utc": pd.Timestamp("2026-11-27 10:00:00"),
-            "us_aqi": 80,  # Below threshold
-            "pm2_5": 25.0,
-            "pm10": 55.0,
-        },
-        {
-            "city_name": "Delhi",
-            "timestamp_utc": pd.Timestamp("2026-11-27 10:00:00"),
-            "us_aqi": 280,  # Above 200 threshold!
-            "pm2_5": 140.0,
-            "pm10": 250.0,
-        },
-    ])
+    df = pd.DataFrame(
+        [
+            {
+                "city_name": "Nagpur",
+                "timestamp_utc": pd.Timestamp("2026-11-27 10:00:00"),
+                "us_aqi": 80,  # Below threshold
+                "pm2_5": 25.0,
+                "pm10": 55.0,
+            },
+            {
+                "city_name": "Delhi",
+                "timestamp_utc": pd.Timestamp("2026-11-27 10:00:00"),
+                "us_aqi": 280,  # Above 200 threshold!
+                "pm2_5": 140.0,
+                "pm10": 250.0,
+            },
+        ]
+    )
 
     with patch("src.alerts.telegram_bot.is_city_in_cooldown", return_value=False):
         with patch("src.alerts.telegram_bot.record_city_alert") as mock_record:
@@ -40,15 +42,17 @@ def test_alerts_dispatched_for_aqi_above_200():
 
 
 def test_alerts_suppressed_when_in_cooldown():
-    df = pd.DataFrame([
-        {
-            "city_name": "Delhi",
-            "timestamp_utc": pd.Timestamp("2026-11-27 10:00:00"),
-            "us_aqi": 280,
-            "pm2_5": 140.0,
-            "pm10": 250.0,
-        }
-    ])
+    df = pd.DataFrame(
+        [
+            {
+                "city_name": "Delhi",
+                "timestamp_utc": pd.Timestamp("2026-11-27 10:00:00"),
+                "us_aqi": 280,
+                "pm2_5": 140.0,
+                "pm10": 250.0,
+            }
+        ]
+    )
 
     with patch("src.alerts.telegram_bot.is_city_in_cooldown", return_value=True):
         count = check_and_send_aqi_alerts(df, threshold=200)

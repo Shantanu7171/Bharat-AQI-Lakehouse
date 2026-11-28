@@ -8,9 +8,7 @@ _root = str(Path(__file__).resolve().parent.parent)
 if _root not in sys.path:
     sys.path.insert(0, _root)
 
-import os
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 import pandas as pd
 from sqlalchemy import text
 import streamlit as st
@@ -27,7 +25,7 @@ NAQI_BENCHMARKS = {
         "icon": "🟢",
         "advisory": "Minimal impact. Air quality is considered satisfactory, and air pollution poses little or no risk.",
         "mask_required": False,
-        "outdoor_activity": "Safe for all outdoor activities and exercise."
+        "outdoor_activity": "Safe for all outdoor activities and exercise.",
     },
     "Satisfactory": {
         "range": (51, 100),
@@ -36,7 +34,7 @@ NAQI_BENCHMARKS = {
         "icon": "🟡",
         "advisory": "Minor breathing discomfort to sensitive people (asthma, elderly, children).",
         "mask_required": False,
-        "outdoor_activity": "Generally safe. Sensitive individuals should consider reducing intense exertion."
+        "outdoor_activity": "Generally safe. Sensitive individuals should consider reducing intense exertion.",
     },
     "Moderate": {
         "range": (101, 200),
@@ -45,7 +43,7 @@ NAQI_BENCHMARKS = {
         "icon": "🟠",
         "advisory": "Breathing discomfort to people with lung, asthma, and heart diseases.",
         "mask_required": False,
-        "outdoor_activity": "Sensitive groups should limit prolonged outdoor exertion."
+        "outdoor_activity": "Sensitive groups should limit prolonged outdoor exertion.",
     },
     "Poor": {
         "range": (201, 300),
@@ -54,7 +52,7 @@ NAQI_BENCHMARKS = {
         "icon": "🔴",
         "advisory": "Breathing discomfort to most people on prolonged exposure. Triggers asthma attacks.",
         "mask_required": True,
-        "outdoor_activity": "Avoid strenuous outdoor activities; wear N95 mask outdoors."
+        "outdoor_activity": "Avoid strenuous outdoor activities; wear N95 mask outdoors.",
     },
     "Very Poor": {
         "range": (301, 400),
@@ -63,7 +61,7 @@ NAQI_BENCHMARKS = {
         "icon": "🟣",
         "advisory": "Respiratory illness on prolonged exposure. Significant health impacts on vulnerable groups.",
         "mask_required": True,
-        "outdoor_activity": "Children, elderly, and respiratory patients should stay strictly indoors."
+        "outdoor_activity": "Children, elderly, and respiratory patients should stay strictly indoors.",
     },
     "Severe": {
         "range": (401, 1000),
@@ -72,8 +70,8 @@ NAQI_BENCHMARKS = {
         "icon": "☠️",
         "advisory": "Affects healthy people and seriously impacts those with existing medical conditions. Public health emergency.",
         "mask_required": True,
-        "outdoor_activity": "Emergency alert: All outdoor exertion prohibited. Run HEPA air purifiers indoors."
-    }
+        "outdoor_activity": "Emergency alert: All outdoor exertion prohibited. Run HEPA air purifiers indoors.",
+    },
 }
 
 
@@ -102,7 +100,8 @@ def get_health_advisory(aqi_category: str) -> Dict[str, Any]:
 
 def inject_custom_css():
     """Inject modern, realistic enterprise CSS stylesheet."""
-    st.markdown("""
+    st.markdown(
+        """
     <style>
         /* Base typography & container polish */
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
@@ -202,7 +201,9 @@ def inject_custom_css():
             margin: 14px 0;
         }
     </style>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
 
 def get_db_connection_safe():

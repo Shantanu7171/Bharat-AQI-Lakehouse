@@ -999,6 +999,7 @@ When presenting this project in architectural reviews or senior engineering inte
 </html>
 """
 
+
 def generate_pdf():
     print(f"1. Writing documentation HTML to {OUTPUT_HTML}...")
     OUTPUT_HTML.parent.mkdir(parents=True, exist_ok=True)
@@ -1040,6 +1041,7 @@ def generate_pdf():
     else:
         print(f"ERROR generating PDF: {res.stderr}")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     generate_pdf()

@@ -4,9 +4,7 @@ Executes Ingestion -> PySpark/Silver Transform -> Quality Checkpoint -> Postgres
 Can be executed directly on developer workstations or inside Docker.
 """
 
-import os
 import sys
-import datetime
 from pathlib import Path
 
 # Ensure root directory in python path
@@ -14,7 +12,7 @@ root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root))
 
 from src.utils.logger import logger
-from src.utils.config_loader import load_cities_config, load_lakehouse_config
+from src.utils.config_loader import load_cities_config
 from src.ingestion.fetcher import fetch_city_data_to_bronze
 from src.transform.pyspark_silver import run_silver_transform
 from src.quality.ge_checkpoint import run_data_quality_checks
@@ -53,7 +51,9 @@ def run_pipeline(limit_cities: int = 20, past_days: int = 2):
     # Phase 3: Data Quality Checkpoint (Great Expectations)
     logger.info("\n--- PHASE 3: DATA QUALITY (GREAT EXPECTATIONS) ---")
     quality_summary = run_data_quality_checks(df=silver_df, silver_s3_key=silver_key)
-    logger.info(f"Quality Checkpoint Passed: {quality_summary['success']} ({quality_summary['tests_run']} assertions tested)")
+    logger.info(
+        f"Quality Checkpoint Passed: {quality_summary['success']} ({quality_summary['tests_run']} assertions tested)"
+    )
 
     # Phase 4: PostgreSQL Load (Idempotent Upsert)
     logger.info("\n--- PHASE 4: POSTGRESQL WAREHOUSE IDEMPOTENT UPSERT ---")
@@ -79,6 +79,7 @@ def run_pipeline(limit_cities: int = 20, past_days: int = 2):
 
 if __name__ == "__main__":
     import argparse
+
     parser = argparse.ArgumentParser(description="Bharat AQI Lakehouse Runner")
     parser.add_argument("--cities", type=int, default=20, help="Number of cities to process")
     parser.add_argument("--days", type=int, default=2, help="Number of days to ingest")

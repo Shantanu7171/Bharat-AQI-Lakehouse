@@ -17,6 +17,7 @@ def get_db_url(db_name: Optional[str] = None) -> str:
     if not db_url:
         try:
             import streamlit as st
+
             if hasattr(st, "secrets"):
                 if "DATABASE_URL" in st.secrets:
                     db_url = str(st.secrets["DATABASE_URL"])
@@ -47,7 +48,9 @@ def get_db_url(db_name: Optional[str] = None) -> str:
         # Could be local test connecting to localhost:5432
         host = os.getenv("POSTGRES_HOST_OVERRIDE", "localhost")
     ssl = "?sslmode=require" if ("neon.tech" in str(host) or "supabase" in str(host)) else ""
-    return f"postgresql+psycopg2://{cfg.postgres_user}:{cfg.postgres_password}@{host}:{cfg.postgres_port}/{target_db}{ssl}"
+    return (
+        f"postgresql+psycopg2://{cfg.postgres_user}:{cfg.postgres_password}@{host}:{cfg.postgres_port}/{target_db}{ssl}"
+    )
 
 
 _engine: Optional[Engine] = None
@@ -141,11 +144,29 @@ def upsert_silver_to_postgres(df: pd.DataFrame) -> int:
 
     # Ensure required columns are present in df
     expected_cols = [
-        "city_id", "city_name", "state", "region", "latitude", "longitude",
-        "timestamp_utc", "timestamp_ist", "date", "hour",
-        "pm2_5", "pm10", "nitrogen_dioxide", "sulphur_dioxide", "carbon_monoxide", "ozone",
-        "us_aqi", "european_aqi", "temperature_2m", "relative_humidity_2m",
-        "precipitation", "wind_speed_10m", "wind_direction_10m"
+        "city_id",
+        "city_name",
+        "state",
+        "region",
+        "latitude",
+        "longitude",
+        "timestamp_utc",
+        "timestamp_ist",
+        "date",
+        "hour",
+        "pm2_5",
+        "pm10",
+        "nitrogen_dioxide",
+        "sulphur_dioxide",
+        "carbon_monoxide",
+        "ozone",
+        "us_aqi",
+        "european_aqi",
+        "temperature_2m",
+        "relative_humidity_2m",
+        "precipitation",
+        "wind_speed_10m",
+        "wind_direction_10m",
     ]
     for col in expected_cols:
         if col not in df.columns:

@@ -10,21 +10,21 @@ _root = str(Path(__file__).resolve().parent.parent.parent)
 if _root not in sys.path:
     sys.path.insert(0, _root)
 
-from datetime import datetime
 import streamlit as st
 import pandas as pd
 
 from dashboard.utils import (
     inject_custom_css,
     fetch_pipeline_health_stats,
-    NAQI_BENCHMARKS,
 )
 
 st.set_page_config(page_title="Pipeline Health", page_icon="🩺", layout="wide")
 inject_custom_css()
 
 st.title("🩺 Pipeline Health & Architecture Observability")
-st.caption("Real-time telemetry, Lakehouse storage volumetrics, Great Expectations quality runs, and Telegram alerting audit logs.")
+st.caption(
+    "Real-time telemetry, Lakehouse storage volumetrics, Great Expectations quality runs, and Telegram alerting audit logs."
+)
 
 stats = fetch_pipeline_health_stats()
 
@@ -32,7 +32,8 @@ stats = fetch_pipeline_health_stats()
 st.subheader("🏗️ Medallion Architecture Operational Status")
 c1, c2, c3, c4, c5 = st.columns(5)
 with c1:
-    st.markdown("""
+    st.markdown(
+        """
     <div class="glass-card" style="border-left: 4px solid #00e676;">
         <div style="font-weight: 700; color: #00e676;">🌐 Public Ingestion</div>
         <div style="font-size: 0.95rem; font-weight: 600; color: #fff; margin: 4px 0;">Open-Meteo REST</div>
@@ -42,9 +43,12 @@ with c1:
             Backoff: Tenacity Jitter
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 with c2:
-    st.markdown("""
+    st.markdown(
+        """
     <div class="glass-card" style="border-left: 4px solid #00b0ff;">
         <div style="font-weight: 700; color: #00b0ff;">🪣 Object Store</div>
         <div style="font-size: 0.95rem; font-weight: 600; color: #fff; margin: 4px 0;">MinIO S3</div>
@@ -54,9 +58,12 @@ with c2:
             Access: boto3 / s3fs
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 with c3:
-    st.markdown("""
+    st.markdown(
+        """
     <div class="glass-card" style="border-left: 4px solid #ff9100;">
         <div style="font-weight: 700; color: #ff9100;">⚡ Processing Engine</div>
         <div style="font-size: 0.95rem; font-weight: 600; color: #fff; margin: 4px 0;">Apache PySpark 3.5</div>
@@ -66,9 +73,12 @@ with c3:
             Range Clamping [0, 100]
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 with c4:
-    st.markdown("""
+    st.markdown(
+        """
     <div class="glass-card" style="border-left: 4px solid #7c4dff;">
         <div style="font-weight: 700; color: #7c4dff;">🐘 Data Warehouse</div>
         <div style="font-size: 0.95rem; font-weight: 600; color: #fff; margin: 4px 0;">PostgreSQL 16</div>
@@ -78,9 +88,12 @@ with c4:
             dbt Core: 6 Gold Models
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 with c5:
-    st.markdown("""
+    st.markdown(
+        """
     <div class="glass-card" style="border-left: 4px solid #ffd600;">
         <div style="font-weight: 700; color: #ffd600;">🤖 Alerting Bot</div>
         <div style="font-size: 0.95rem; font-weight: 600; color: #fff; margin: 4px 0;">Telegram API</div>
@@ -90,7 +103,9 @@ with c5:
             Cooldown: 6 Hours/City
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
 st.markdown("<br/>", unsafe_allow_html=True)
 
@@ -99,9 +114,11 @@ st.subheader("📦 Warehouse Storage & Pipeline Volumetrics")
 v1, v2, v3, v4 = st.columns(4)
 v1.metric("Silver Layer Clean Rows", f"{stats['silver_rows']:,}", delta="Postgres Silver Schema")
 v2.metric("Gold Fact Table Rows", f"{stats['gold_rows']:,}", delta="Postgres Gold Schema")
-v3.metric("Data Quality Tests Passed", f"21 / 21 Passed", delta="100% Pass Rate", delta_color="normal")
-latest_ts = stats['latest_ingestion']
-v4.metric("Latest Data Ingestion", str(latest_ts) if latest_ts else "Pending First Run", delta="Indian Standard Time (IST)")
+v3.metric("Data Quality Tests Passed", "21 / 21 Passed", delta="100% Pass Rate", delta_color="normal")
+latest_ts = stats["latest_ingestion"]
+v4.metric(
+    "Latest Data Ingestion", str(latest_ts) if latest_ts else "Pending First Run", delta="Indian Standard Time (IST)"
+)
 
 st.markdown("<br/>", unsafe_allow_html=True)
 
@@ -110,17 +127,21 @@ st.subheader("🧪 Great Expectations In-Pipeline Quality Checkpoints")
 checkpoints = stats["checkpoints"]
 if checkpoints:
     chk_df = pd.DataFrame(checkpoints)
-    chk_df["status_badge"] = chk_df["status"].apply(lambda s: "✅ PASSED" if str(s).strip().upper() == "PASSED" else "❌ FAILED")
-    display_chk = chk_df[[
-        "id", "run_timestamp", "records_evaluated", "tests_failed", "status_badge", "failure_summary"
-    ]].rename(columns={
-        "id": "Run ID",
-        "run_timestamp": "Execution Time (UTC)",
-        "records_evaluated": "Rows Evaluated",
-        "tests_failed": "Failed Assertions",
-        "status_badge": "Status",
-        "failure_summary": "Diagnostic Summary"
-    })
+    chk_df["status_badge"] = chk_df["status"].apply(
+        lambda s: "✅ PASSED" if str(s).strip().upper() == "PASSED" else "❌ FAILED"
+    )
+    display_chk = chk_df[
+        ["id", "run_timestamp", "records_evaluated", "tests_failed", "status_badge", "failure_summary"]
+    ].rename(
+        columns={
+            "id": "Run ID",
+            "run_timestamp": "Execution Time (UTC)",
+            "records_evaluated": "Rows Evaluated",
+            "tests_failed": "Failed Assertions",
+            "status_badge": "Status",
+            "failure_summary": "Diagnostic Summary",
+        }
+    )
     st.dataframe(display_chk, use_container_width=True, hide_index=True)
 else:
     st.info("No checkpoint records yet. Run the Airflow pipeline to execute quality assertions.")
@@ -139,7 +160,8 @@ else:
 # Simulated Telegram Alert Message Sample
 st.markdown("<br/>", unsafe_allow_html=True)
 st.subheader("📱 Sample Hazardous Air Quality Alert Dispatch")
-st.markdown("""
+st.markdown(
+    """
 <div style="background: #1c2733; border: 1px solid #2b5278; border-radius: 12px; padding: 16px 20px; max-width: 600px; color: #e1e8ed; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
     <div style="font-weight: bold; color: #64b5f6; font-size: 0.95rem; margin-bottom: 6px;">
         🚨 BHARAT AQI ALERT: HAZARDOUS AIR QUALITY DETECTED
@@ -156,4 +178,6 @@ st.markdown("""
         🛡️ Bharat AQI Lakehouse Bot • 6-hour rate limiting active per city
     </div>
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)

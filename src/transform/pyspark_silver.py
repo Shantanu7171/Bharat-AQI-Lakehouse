@@ -3,14 +3,12 @@ PySpark Silver Transformation Job for Bharat AQI Lakehouse.
 Cleans Bronze raw JSON into typed, deduplicated, validated Silver Parquet.
 """
 
-import json
-import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 import pandas as pd
 
 from src.utils.logger import logger
 from src.utils.config_loader import load_lakehouse_config
-from src.utils.s3_client import get_s3_client, list_s3_objects, read_json_from_s3, upload_parquet_to_s3
+from src.utils.s3_client import list_s3_objects, read_json_from_s3, upload_parquet_to_s3
 
 
 def build_spark_session(app_name: str = "BharatAQISilverTransform"):
@@ -151,9 +149,19 @@ def clean_and_validate_silver_df(df: pd.DataFrame) -> pd.DataFrame:
 
     # Ensure correct data types
     numeric_cols = [
-        "pm2_5", "pm10", "nitrogen_dioxide", "sulphur_dioxide", "carbon_monoxide",
-        "ozone", "temperature_2m", "relative_humidity_2m", "precipitation",
-        "wind_speed_10m", "wind_direction_10m", "latitude", "longitude"
+        "pm2_5",
+        "pm10",
+        "nitrogen_dioxide",
+        "sulphur_dioxide",
+        "carbon_monoxide",
+        "ozone",
+        "temperature_2m",
+        "relative_humidity_2m",
+        "precipitation",
+        "wind_speed_10m",
+        "wind_direction_10m",
+        "latitude",
+        "longitude",
     ]
     for c in numeric_cols:
         if c in df.columns:

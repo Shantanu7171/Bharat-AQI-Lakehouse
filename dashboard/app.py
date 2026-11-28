@@ -11,10 +11,7 @@ _root = str(Path(__file__).resolve().parent.parent)
 if _root not in sys.path:
     sys.path.insert(0, _root)
 
-from datetime import datetime
 import streamlit as st
-import pandas as pd
-import plotly.graph_objects as go
 
 from dashboard.utils import (
     inject_custom_css,
@@ -40,7 +37,8 @@ with col_head:
     st.title("🇮🇳 Bharat AQI Lakehouse")
     st.caption("Production Environmental Telemetry & Data Engineering Platform • Medallion Architecture")
 with col_sync:
-    st.markdown("""
+    st.markdown(
+        """
     <div style="text-align: right; padding-top: 10px;">
         <div class="live-indicator">
             <div class="pulse-dot"></div>
@@ -50,7 +48,9 @@ with col_sync:
             Open-Meteo • MinIO S3 • Postgres 16
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
 # Fetch latest data
 df_rankings = fetch_latest_rankings()
@@ -63,12 +63,13 @@ else:
     avg_aqi = round(df_rankings["us_aqi"].mean(), 1)
     hazardous_count = (df_rankings["us_aqi"] >= 200).sum()
     severe_count = (df_rankings["us_aqi"] >= 300).sum()
-    
+
     # 1. Executive KPI Cards
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         color_p = get_color_for_aqi(most_polluted["us_aqi"])
-        st.markdown(f"""
+        st.markdown(
+            f"""
         <div class="glass-card">
             <div class="kpi-title">🚨 Critical Pollution Peak</div>
             <div class="kpi-value" style="color: {color_p};">{most_polluted['city_name']}</div>
@@ -80,11 +81,14 @@ else:
                 PM2.5: {most_polluted['pm2_5']} µg/m³ • Temp: {most_polluted['temperature_2m']}°C
             </div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+            unsafe_allow_html=True,
+        )
 
     with k2:
         color_c = get_color_for_aqi(least_polluted["us_aqi"])
-        st.markdown(f"""
+        st.markdown(
+            f"""
         <div class="glass-card">
             <div class="kpi-title">🌿 Cleanest Monitored City</div>
             <div class="kpi-value" style="color: {color_c};">{least_polluted['city_name']}</div>
@@ -96,11 +100,14 @@ else:
                 PM2.5: {least_polluted['pm2_5']} µg/m³ • Region: {least_polluted['region']}
             </div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+            unsafe_allow_html=True,
+        )
 
     with k3:
         color_avg = get_color_for_aqi(avg_aqi)
-        st.markdown(f"""
+        st.markdown(
+            f"""
         <div class="glass-card">
             <div class="kpi-title">📊 National Composite AQI</div>
             <div class="kpi-value" style="color: {color_avg};">{avg_aqi}</div>
@@ -111,10 +118,13 @@ else:
                 Total Monitored Hubs: 20 Indian Metros
             </div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+            unsafe_allow_html=True,
+        )
 
     with k4:
-        st.markdown(f"""
+        st.markdown(
+            f"""
         <div class="glass-card">
             <div class="kpi-title">⚠️ Cities Crossing Alert (&gt;200)</div>
             <div class="kpi-value" style="color: {'#ff1744' if hazardous_count > 0 else '#00e676'};">
@@ -127,13 +137,16 @@ else:
                 Telegram Alert Cooldown: 6 Hours Enforced
             </div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+            unsafe_allow_html=True,
+        )
 
     st.markdown("<br/>", unsafe_allow_html=True)
 
     # 2. National Health Advisory Card based on Peak City
     peak_adv = get_health_advisory(most_polluted["aqi_category"])
-    st.markdown(f"""
+    st.markdown(
+        f"""
     <div class="health-advisory-box">
         <div style="font-weight: 700; color: #f59e0b; font-size: 1rem; margin-bottom: 4px;">
             🩺 National Health Advisory Bulletin (Based on Peak City: {most_polluted['city_name']} - {most_polluted['aqi_category']})
@@ -143,12 +156,14 @@ else:
             <strong>Recommended Action:</strong> {peak_adv['outdoor_activity']} {('⚠️ N95 Mask mandatory outdoors.' if peak_adv['mask_required'] else '')}
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     # 3. Interactive Filters and Snapshot Table
     st.subheader("⚡ Live National Air Quality Snapshot")
     f_col1, f_col2, f_col3 = st.columns([1.5, 1.5, 3])
-    
+
     with f_col1:
         regions = ["All Regions"] + sorted(list(df_rankings["region"].dropna().unique()))
         sel_region = st.selectbox("Filter Region:", regions, key="home_region")
@@ -162,22 +177,35 @@ else:
     if sel_cat != "All Categories":
         filtered_df = filtered_df[filtered_df["aqi_category"] == sel_cat]
 
-    display_df = filtered_df[[
-        "rank_most_polluted", "city_name", "state", "region", "us_aqi", "aqi_category",
-        "pm2_5", "pm10", "temperature_2m", "relative_humidity_2m", "wind_speed_10m"
-    ]].rename(columns={
-        "rank_most_polluted": "Rank",
-        "city_name": "City",
-        "state": "State",
-        "region": "Region",
-        "us_aqi": "US AQI",
-        "aqi_category": "NAQI Category",
-        "pm2_5": "PM2.5 (µg/m³)",
-        "pm10": "PM10 (µg/m³)",
-        "temperature_2m": "Temp (°C)",
-        "relative_humidity_2m": "Humidity (%)",
-        "wind_speed_10m": "Wind (km/h)"
-    })
+    display_df = filtered_df[
+        [
+            "rank_most_polluted",
+            "city_name",
+            "state",
+            "region",
+            "us_aqi",
+            "aqi_category",
+            "pm2_5",
+            "pm10",
+            "temperature_2m",
+            "relative_humidity_2m",
+            "wind_speed_10m",
+        ]
+    ].rename(
+        columns={
+            "rank_most_polluted": "Rank",
+            "city_name": "City",
+            "state": "State",
+            "region": "Region",
+            "us_aqi": "US AQI",
+            "aqi_category": "NAQI Category",
+            "pm2_5": "PM2.5 (µg/m³)",
+            "pm10": "PM10 (µg/m³)",
+            "temperature_2m": "Temp (°C)",
+            "relative_humidity_2m": "Humidity (%)",
+            "wind_speed_10m": "Wind (km/h)",
+        }
+    )
 
     st.dataframe(
         display_df,
@@ -199,35 +227,50 @@ else:
                 "PM10 (µg/m³)",
                 format="%.1f",
             ),
-        }
+        },
     )
 
     # 4. Official CPCB Scale Benchmark Legend
     st.markdown("<br/>", unsafe_allow_html=True)
     st.subheader("📚 CPCB National Air Quality Index (NAQI) Scale Reference")
-    
+
     b_cols = st.columns(6)
     benchmarks_list = list(NAQI_BENCHMARKS.items())
     for i, (cat_name, cat_info) in enumerate(benchmarks_list):
         with b_cols[i]:
-            st.markdown(f"""
+            st.markdown(
+                f"""
             <div style="background: {cat_info['bg_color']}; border-top: 3px solid {cat_info['color']}; padding: 10px; border-radius: 6px; text-align: center;">
                 <div style="font-size: 0.8rem; font-weight: 700; color: {cat_info['color']};">{cat_name}</div>
                 <div style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 4px 0;">{cat_info['range'][0]} - {cat_info['range'][1]}</div>
                 <div style="font-size: 0.72rem; color: #cbd5e1; line-height: 1.2;">{cat_info['icon']} {cat_info['advisory'][:40]}...</div>
             </div>
-            """, unsafe_allow_html=True)
+            """,
+                unsafe_allow_html=True,
+            )
 
     # 5. Quick Navigation to Specialized Modules
     st.markdown("<br/>", unsafe_allow_html=True)
     st.subheader("🧭 Analytics Portals & Deep Dives")
     nav1, nav2, nav3 = st.columns(3)
     with nav1:
-        st.info("🗺️ **[National Overview Map](India_Overview_Map)**\n\nInteractive geospatial map of India with real-time sensor bubbles and atmospheric inspection.")
-        st.info("📈 **[City Trend Explorer](City_Trend_Explorer)**\n\nHourly time-series with rolling 24h moving averages, NAQI danger zones, and weather overlays.")
+        st.info(
+            "🗺️ **[National Overview Map](India_Overview_Map)**\n\nInteractive geospatial map of India with real-time sensor bubbles and atmospheric inspection."
+        )
+        st.info(
+            "📈 **[City Trend Explorer](City_Trend_Explorer)**\n\nHourly time-series with rolling 24h moving averages, NAQI danger zones, and weather overlays."
+        )
     with nav2:
-        st.info("🕒 **[Worst Hours Heatmap](Worst_Hours_Heatmap)**\n\n24-hour diurnal matrix revealing rush-hour smog accumulation and thermal inversion traps.")
-        st.info("🌦️ **[Pollution vs Weather](Pollution_vs_Weather)**\n\nAtmospheric physics scatter plots analyzing wind dispersion, humidity growth, and rain washout.")
+        st.info(
+            "🕒 **[Worst Hours Heatmap](Worst_Hours_Heatmap)**\n\n24-hour diurnal matrix revealing rush-hour smog accumulation and thermal inversion traps."
+        )
+        st.info(
+            "🌦️ **[Pollution vs Weather](Pollution_vs_Weather)**\n\nAtmospheric physics scatter plots analyzing wind dispersion, humidity growth, and rain washout."
+        )
     with nav3:
-        st.info("🏆 **[City Leaderboard](City_Ranking_Leaderboard)**\n\nRanked bar charts, regional comparisons, and full data export capabilities.")
-        st.info("🩺 **[Pipeline Health & Telemetry](Pipeline_Health)**\n\nMedallion storage volumetrics, Great Expectations validation logs, and Telegram alert history.")
+        st.info(
+            "🏆 **[City Leaderboard](City_Ranking_Leaderboard)**\n\nRanked bar charts, regional comparisons, and full data export capabilities."
+        )
+        st.info(
+            "🩺 **[Pipeline Health & Telemetry](Pipeline_Health)**\n\nMedallion storage volumetrics, Great Expectations validation logs, and Telegram alert history."
+        )

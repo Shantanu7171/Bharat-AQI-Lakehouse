@@ -5,6 +5,7 @@ import os
 from sqlalchemy import create_engine, text
 import pandas as pd
 
+
 def sync_data(neon_url: str):
     if neon_url.startswith("postgres://"):
         neon_url = neon_url.replace("postgres://", "postgresql+psycopg2://", 1)
@@ -60,7 +61,7 @@ def sync_data(neon_url: str):
         ("gold", "pollution_vs_weather"),
         ("gold", "city_ranking_latest"),
         ("quality", "checkpoint_runs"),
-        ("quality", "alert_history")
+        ("quality", "alert_history"),
     ]
 
     for schema, table in tables:
@@ -82,12 +83,13 @@ def sync_data(neon_url: str):
     print("==========================================")
     return True
 
+
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         neon_url = sys.argv[1]
     else:
         neon_url = os.getenv("NEON_DATABASE_URL", "")
-    
+
     if not neon_url:
         print("Usage: python sync_to_neon.py '<NEON_CONNECTION_STRING>'")
         sys.exit(1)
