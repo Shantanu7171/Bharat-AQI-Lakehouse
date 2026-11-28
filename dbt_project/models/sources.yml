@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: silver
+    schema: silver
+    description: "Cleaned and deduplicated Silver layer stored in PostgreSQL warehouse"
+    tables:
+      - name: silver_air_quality_weather
+        description: "Hourly cleaned air quality and weather observations per city"
+        columns:
+          - name: city_name
+            description: "Name of the Indian city"
+          - name: timestamp_utc
+            description: "UTC timestamp of the observation"
+          - name: timestamp_ist
+            description: "Indian Standard Time observation timestamp"
+          - name: us_aqi
+            description: "US EPA Air Quality Index"
+          - name: pm2_5
+            description: "Fine particulate matter (PM2.5) in ug/m3"
+          - name: relative_humidity_2m
+            description: "Relative humidity at 2 meters percentage"

@@ -1,0 +1,163 @@
+# 20 Major Indian Cities for Bharat AQI Lakehouse
+# Monitored hourly via Open-Meteo Air Quality & Weather APIs
+
+cities:
+  - id: 1
+    name: Nagpur
+    state: Maharashtra
+    latitude: 21.1458
+    longitude: 79.0882
+    region: Central
+    timezone: Asia/Kolkata
+
+  - id: 2
+    name: Delhi
+    state: Delhi
+    latitude: 28.6139
+    longitude: 77.2090
+    region: North
+    timezone: Asia/Kolkata
+
+  - id: 3
+    name: Mumbai
+    state: Maharashtra
+    latitude: 19.0760
+    longitude: 72.8777
+    region: West
+    timezone: Asia/Kolkata
+
+  - id: 4
+    name: Kolkata
+    state: West Bengal
+    latitude: 22.5726
+    longitude: 88.3639
+    region: East
+    timezone: Asia/Kolkata
+
+  - id: 5
+    name: Chennai
+    state: Tamil Nadu
+    latitude: 13.0827
+    longitude: 80.2707
+    region: South
+    timezone: Asia/Kolkata
+
+  - id: 6
+    name: Bengaluru
+    state: Karnataka
+    latitude: 12.9716
+    longitude: 77.5946
+    region: South
+    timezone: Asia/Kolkata
+
+  - id: 7
+    name: Hyderabad
+    state: Telangana
+    latitude: 17.3850
+    longitude: 78.4867
+    region: South
+    timezone: Asia/Kolkata
+
+  - id: 8
+    name: Pune
+    state: Maharashtra
+    latitude: 18.5204
+    longitude: 73.8567
+    region: West
+    timezone: Asia/Kolkata
+
+  - id: 9
+    name: Ahmedabad
+    state: Gujarat
+    latitude: 23.0225
+    longitude: 72.5714
+    region: West
+    timezone: Asia/Kolkata
+
+  - id: 10
+    name: Jaipur
+    state: Rajasthan
+    latitude: 26.9124
+    longitude: 75.7873
+    region: North
+    timezone: Asia/Kolkata
+
+  - id: 11
+    name: Lucknow
+    state: Uttar Pradesh
+    latitude: 26.8467
+    longitude: 80.9462
+    region: North
+    timezone: Asia/Kolkata
+
+  - id: 12
+    name: Kanpur
+    state: Uttar Pradesh
+    latitude: 26.4499
+    longitude: 80.3319
+    region: North
+    timezone: Asia/Kolkata
+
+  - id: 13
+    name: Patna
+    state: Bihar
+    latitude: 25.5941
+    longitude: 85.1376
+    region: East
+    timezone: Asia/Kolkata
+
+  - id: 14
+    name: Bhopal
+    state: Madhya Pradesh
+    latitude: 23.2599
+    longitude: 77.4126
+    region: Central
+    timezone: Asia/Kolkata
+
+  - id: 15
+    name: Indore
+    state: Madhya Pradesh
+    latitude: 22.7196
+    longitude: 75.8577
+    region: Central
+    timezone: Asia/Kolkata
+
+  - id: 16
+    name: Chandigarh
+    state: Chandigarh
+    latitude: 30.7333
+    longitude: 76.7794
+    region: North
+    timezone: Asia/Kolkata
+
+  - id: 17
+    name: Surat
+    state: Gujarat
+    latitude: 21.1702
+    longitude: 72.8311
+    region: West
+    timezone: Asia/Kolkata
+
+  - id: 18
+    name: Visakhapatnam
+    state: Andhra Pradesh
+    latitude: 17.6868
+    longitude: 83.2185
+    region: South
+    timezone: Asia/Kolkata
+
+  - id: 19
+    name: Ranchi
+    state: Jharkhand
+    latitude: 23.3441
+    longitude: 85.3096
+    region: East
+    timezone: Asia/Kolkata
+
+  - id: 20
+    name: Guwahati
+    state: Assam
+    latitude: 26.1445
+    longitude: 91.7362
+    region: Northeast
+    timezone: Asia/Kolkata

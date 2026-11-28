@@ -1,0 +1,19 @@
+FROM ecommerce-airflow:2.9.3
+
+USER root
+# Ensure proper permissions and directory structure
+RUN mkdir -p /opt/airflow/src /opt/airflow/config /opt/airflow/dbt_project /opt/airflow/great_expectations \
+    && chown -R airflow:root /opt/airflow
+
+USER airflow
+
+# Install specific lakehouse additions
+RUN pip install --no-cache-dir \
+    dbt-core==1.9.4 \
+    dbt-postgres==1.9.0 \
+    great-expectations==1.3.0 \
+    tenacity==9.0.0 \
+    streamlit==1.42.0 \
+    plotly==6.0.0 \
+    pytest==8.3.4 \
+    pytest-mock==3.14.0

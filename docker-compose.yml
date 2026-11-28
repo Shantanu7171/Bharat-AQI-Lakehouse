@@ -1,0 +1,228 @@
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: docker/Dockerfile.airflow
+  image: bharat-aqi-airflow:latest
+  environment:
+    &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${AIRFLOW_DB:-airflow}
+    AIRFLOW__CORE__FERNET_KEY: ""
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__ENABLE_XCOM_PICKLING: "true"
+    AIRFLOW__API__AUTH_BACKENDS: "airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session"
+    AIRFLOW__SCHEDULER__MIN_FILE_PROCESS_INTERVAL: 10
+    PYTHONPATH: /opt/airflow:/opt/airflow/src
+    POSTGRES_USER: ${POSTGRES_USER:-postgres}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    WAREHOUSE_DB: ${WAREHOUSE_DB:-warehouse}
+    MINIO_ENDPOINT: http://minio:9000
+    MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+    MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-bharat-aqi-lakehouse}
+    AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minioadmin}
+    AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    AWS_DEFAULT_REGION: us-east-1
+    S3_ENDPOINT_URL: http://minio:9000
+    TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-mock_telegram_token}
+    TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-mock_chat_id}
+    TELEGRAM_ALERT_THRESHOLD_AQI: ${TELEGRAM_ALERT_THRESHOLD_AQI:-200}
+    TELEGRAM_ALERT_COOLDOWN_HOURS: ${TELEGRAM_ALERT_COOLDOWN_HOURS:-6}
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./src:/opt/airflow/src
+    - ./config:/opt/airflow/config
+    - ./dbt_project:/opt/airflow/dbt_project
+    - ./great_expectations:/opt/airflow/great_expectations
+    - ./logs:/opt/airflow/logs
+    - ./tests:/opt/airflow/tests
+  user: "${AIRFLOW_UID:-50000}:0"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bharat_aqi_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${WAREHOUSE_DB:-warehouse}
+    ports:
+      - "5433:5432"
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - lakehouse_net
+
+  minio:
+    image: minio/minio:latest
+    container_name: bharat_aqi_minio
+    restart: always
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - lakehouse_net
+
+  airflow-init:
+    <<: *airflow-common
+    container_name: bharat_aqi_airflow_init
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        echo "Waiting for Postgres and MinIO..."
+        python -c "
+        import time, socket
+        for host, port in [('postgres', 5432), ('minio', 9000)]:
+            while True:
+                try:
+                    s = socket.create_connection((host, port), timeout=2)
+                    s.close()
+                    break
+                except Exception:
+                    time.sleep(1)
+        print('Dependencies are up!')
+        "
+        echo "Initializing Airflow database..."
+        airflow db migrate
+        echo "Creating Airflow admin user..."
+        airflow users create \
+          --username "${_AIRFLOW_WWW_USER_USERNAME:-admin}" \
+          --password "${_AIRFLOW_WWW_USER_PASSWORD:-admin}" \
+          --firstname "Admin" \
+          --lastname "User" \
+          --role "Admin" \
+          --email "${_AIRFLOW_WWW_USER_EMAIL:-admin@bharataqi.local}" || true
+        echo "Ensuring MinIO bucket '${MINIO_BUCKET_NAME:-bharat-aqi-lakehouse}' exists..."
+        python -c "
+        import boto3, os
+        s3 = boto3.client(
+            's3',
+            endpoint_url=os.environ.get('MINIO_ENDPOINT', 'http://minio:9000'),
+            aws_access_key_id=os.environ.get('MINIO_ROOT_USER', 'minioadmin'),
+            aws_secret_access_key=os.environ.get('MINIO_ROOT_PASSWORD', 'minioadmin'),
+            region_name='us-east-1'
+        )
+        bucket = os.environ.get('MINIO_BUCKET_NAME', 'bharat-aqi-lakehouse')
+        existing = [b['Name'] for b in s3.list_buckets().get('Buckets', [])]
+        if bucket not in existing:
+            s3.create_bucket(Bucket=bucket)
+            print(f'Created bucket: {bucket}')
+        else:
+            print(f'Bucket already exists: {bucket}')
+        "
+        echo "Airflow and Lakehouse initialized successfully."
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - lakehouse_net
+
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: bharat_aqi_airflow_webserver
+    restart: always
+    command: webserver
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    networks:
+      - lakehouse_net
+
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: bharat_aqi_airflow_scheduler
+    restart: always
+    command: scheduler
+    healthcheck:
+      test: ["CMD-SHELL", "airflow jobs check --job-type SchedulerJob --hostname \"$${HOSTNAME}\""]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    networks:
+      - lakehouse_net
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.streamlit
+    image: bharat-aqi-dashboard:latest
+    container_name: bharat_aqi_dashboard
+    restart: always
+    ports:
+      - "8501:8501"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      WAREHOUSE_DB: ${WAREHOUSE_DB:-warehouse}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-bharat-aqi-lakehouse}
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minioadmin}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      AWS_DEFAULT_REGION: us-east-1
+      S3_ENDPOINT_URL: http://minio:9000
+      PYTHONPATH: /app:/app/src
+    volumes:
+      - ./config:/app/config:ro
+      - ./src:/app/src:ro
+      - ./dashboard:/app/dashboard:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - lakehouse_net
+
+volumes:
+  postgres_data:
+    name: bharat_aqi_postgres_data
+  minio_data:
+    name: bharat_aqi_minio_data
+
+networks:
+  lakehouse_net:
+    name: bharat_aqi_network
+    driver: bridge

@@ -1,0 +1,21 @@
+FROM ecommerce-airflow:2.9.3
+
+WORKDIR /app
+
+USER root
+RUN mkdir -p /app/config /app/src /app/dashboard \
+    && chown -R airflow:root /app
+
+USER airflow
+
+RUN pip install --no-cache-dir \
+    streamlit==1.42.0 \
+    plotly==6.0.0
+
+ENV PYTHONPATH="/app:/app/src"
+
+EXPOSE 8501
+
+HEALTHCHECK CMD curl --fail http://localhost:8501/_stcore/health || exit 1
+
+ENTRYPOINT ["streamlit", "run", "dashboard/app.py", "--server.port=8501", "--server.address=0.0.0.0"]

@@ -1,0 +1,42 @@
+# Pinned Dependencies for Bharat AQI Lakehouse
+# Python 3.11 compatible
+
+# Orchestration & Frameworks
+apache-airflow==2.10.5
+pyspark==3.5.4
+dbt-core==1.9.4
+dbt-postgres==1.9.0
+great-expectations==1.3.0
+streamlit==1.42.0
+plotly==6.0.0
+
+# Storage & Database Clients
+boto3==1.36.26
+s3fs==2024.12.0
+psycopg2-binary==2.9.10
+sqlalchemy==2.0.38
+duckdb==1.2.0
+
+# Data Processing & Serialization
+pandas==2.2.3
+pyarrow==19.0.1
+fastparquet==2024.11.0
+pyyaml==6.0.2
+pydantic==2.10.6
+
+# HTTP, APIs & Resiliency
+requests==2.32.3
+urllib3==2.3.0
+tenacity==9.0.0
+
+# Visualization & Mapping
+folium==0.19.4
+streamlit-folium==0.24.1
+
+# Quality, Testing & Dev
+pytest==8.3.4
+pytest-mock==3.14.0
+pytest-cov==6.0.0
+ruff==0.9.9
+black==25.1.0
+pre-commit==4.1.0

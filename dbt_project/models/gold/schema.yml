@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: dim_city
+    description: "City metadata dimension table"
+    columns:
+      - name: city_name
+        description: "Unique name of the city"
+        tests:
+          - unique
+          - not_null
+      - name: state
+        description: "Indian state"
+        tests:
+          - not_null
+
+  - name: fct_air_quality_hourly
+    description: "Hourly fact table for air quality and weather"
+    columns:
+      - name: city_name
+        description: "City name reference"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_city')
+              field: city_name
+      - name: timestamp_utc
+        description: "UTC observation timestamp"
+        tests:
+          - not_null
+      - name: aqi_category
+        description: "NAQI Category"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Good', 'Satisfactory', 'Moderate', 'Poor', 'Very Poor', 'Severe']
+
+  - name: city_daily_aqi
+    description: "Daily aggregated AQI metrics per city"
+    columns:
+      - name: date
+        tests:
+          - not_null
+      - name: city_name
+        tests:
+          - not_null
+      - name: aqi_category
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Good', 'Satisfactory', 'Moderate', 'Poor', 'Very Poor', 'Severe']
+
+  - name: worst_hours_by_city
+    description: "Pollution intensity aggregated by hour of day"
+    columns:
+      - name: city_name
+        tests:
+          - not_null
+      - name: hour_of_day
+        tests:
+          - not_null
+
+  - name: pollution_vs_weather
+    description: "Cross-dimensional weather and particulate pollution aggregation"
+    columns:
+      - name: temp_band
+        tests:
+          - not_null
+      - name: wind_band
+        tests:
+          - not_null
+
+  - name: city_ranking_latest
+    description: "Live national leaderboard of most and least polluted cities"
+    columns:
+      - name: city_name
+        tests:
+          - unique
+          - not_null
+      - name: rank_most_polluted
+        tests:
+          - not_null
