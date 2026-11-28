@@ -1,11 +1,11 @@
-# Development, Pipeline & Quality Tooling
-# (Note: Airflow, Spark & dbt are containerized in Docker)
+# Full Lakehouse Local Development & Testing Dependencies
 -r requirements.txt
-apache-airflow==2.10.5
-pyspark==3.5.4
-dbt-core==1.9.4
-dbt-postgres==1.9.0
-great-expectations==1.3.0
+boto3
+s3fs
+duckdb
+pyarrow
+fastparquet
+tenacity
 pytest==8.3.4
 pytest-mock==3.14.0
 pytest-cov==6.0.0

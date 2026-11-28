@@ -11,7 +11,34 @@ from src.utils.config_loader import load_lakehouse_config
 
 
 def get_db_url(db_name: Optional[str] = None) -> str:
-    """Build PostgreSQL connection URL."""
+    """Build PostgreSQL connection URL with support for Streamlit Secrets and Cloud DBs (Neon/Supabase)."""
+    # 1. Check direct DATABASE_URL from environment or Streamlit secrets
+    db_url = os.getenv("DATABASE_URL")
+    if not db_url:
+        try:
+            import streamlit as st
+            if hasattr(st, "secrets"):
+                if "DATABASE_URL" in st.secrets:
+                    db_url = str(st.secrets["DATABASE_URL"])
+                elif "POSTGRES_HOST" in st.secrets:
+                    s = st.secrets
+                    host = s.get("POSTGRES_HOST")
+                    user = s.get("POSTGRES_USER", "postgres")
+                    pwd = s.get("POSTGRES_PASSWORD", "")
+                    port = s.get("POSTGRES_PORT", "5432")
+                    db = s.get("WAREHOUSE_DB", s.get("POSTGRES_DB", "warehouse"))
+                    ssl = "?sslmode=require" if ("neon.tech" in str(host) or "supabase" in str(host)) else ""
+                    return f"postgresql+psycopg2://{user}:{pwd}@{host}:{port}/{db}{ssl}"
+        except Exception:
+            pass
+
+    if db_url:
+        if db_url.startswith("postgres://"):
+            db_url = db_url.replace("postgres://", "postgresql+psycopg2://", 1)
+        elif db_url.startswith("postgresql://") and not db_url.startswith("postgresql+psycopg2://"):
+            db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
+        return db_url
+
     cfg = load_lakehouse_config()
     target_db = db_name or cfg.postgres_db
     host = cfg.postgres_host
@@ -19,7 +46,8 @@ def get_db_url(db_name: Optional[str] = None) -> str:
     if host == "postgres" and not os.path.exists("/.dockerenv") and not os.getenv("RUNNING_IN_DOCKER"):
         # Could be local test connecting to localhost:5432
         host = os.getenv("POSTGRES_HOST_OVERRIDE", "localhost")
-    return f"postgresql+psycopg2://{cfg.postgres_user}:{cfg.postgres_password}@{host}:{cfg.postgres_port}/{target_db}"
+    ssl = "?sslmode=require" if ("neon.tech" in str(host) or "supabase" in str(host)) else ""
+    return f"postgresql+psycopg2://{cfg.postgres_user}:{cfg.postgres_password}@{host}:{cfg.postgres_port}/{target_db}{ssl}"
 
 
 _engine: Optional[Engine] = None

@@ -1,4 +1,5 @@
-# Core Application & Streamlit Dashboard Dependencies
+# Streamlit Community Cloud Dependencies
+# Lightweight, conflict-free runtime for Bharat AQI Dashboard
 streamlit==1.42.0
 plotly==6.0.0
 pandas==2.2.3
@@ -7,12 +8,4 @@ psycopg2-binary==2.9.10
 sqlalchemy>=1.4.36
 pyyaml==6.0.2
 pydantic==2.10.6
-folium==0.19.4
-streamlit-folium==0.24.1
 requests==2.32.3
-boto3==1.36.26
-s3fs==2024.12.0
-duckdb==1.2.0
-pyarrow==19.0.1
-fastparquet==2024.11.0
-tenacity==9.0.0
